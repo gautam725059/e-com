@@ -1,55 +1,27 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { HERO_SLIDES } from "@/lib/data";
+import type { SiteContent } from "@/lib/siteDefaults";
 
-export default function HeroSection() {
-  const [i, setI] = useState(0);
-
-  useEffect(() => {
-    const id = setInterval(() => setI((v) => (v + 1) % HERO_SLIDES.length), 4000);
-    return () => clearInterval(id);
-  }, []);
-
-  return (
-    <section className="hero">
-      {HERO_SLIDES.map((src, idx) => (
-        <img
-          key={idx}
-          className={`hero-bg${idx === i ? " on" : ""}`}
-          src={src}
-          alt=""
-          aria-hidden={idx !== i}
-        />
-      ))}
-
-      <div className="hero-content">
-        <p className="hero-pre">Hair Accessories for Every Look</p>
-        <h1 className="hero-h1">
-          Style Your <em>Story</em>
-        </h1>
-        <p className="hero-sub">Premium Hair Accessories Starting ₹49</p>
-        <div className="hero-btns">
-          <Link href="/products">
-            <button className="btn-gold">
-              Shop Now <ArrowRight size={16} />
-            </button>
-          </Link>
+export default function HeroSection({ hero }: { hero: SiteContent["hero"] }) {
+  const body = (
+    <>
+      <picture>
+        {hero.imgMobile && <source media="(max-width: 640px)" srcSet={hero.imgMobile} />}
+        <img className="hero-bg" src={hero.img} alt="" fetchPriority="high" />
+      </picture>
+      {(hero.title || hero.subtitle) && (
+        <div className="hero-content">
+          {hero.title && <h1 className="hero-h1">{hero.title}</h1>}
+          {hero.subtitle && <p className="hero-sub">{hero.subtitle}</p>}
         </div>
+      )}
+    </>
+  );
 
-        <div className="hero-dots">
-          {HERO_SLIDES.map((_, idx) => (
-            <button
-              key={idx}
-              className={`hero-dot${idx === i ? " on" : ""}`}
-              onClick={() => setI(idx)}
-              aria-label={`Slide ${idx + 1}`}
-            />
-          ))}
-        </div>
-      </div>
-    </section>
+  return hero.link ? (
+    <Link href={hero.link} className="hero" aria-label={hero.title || "Shop now"}>
+      {body}
+    </Link>
+  ) : (
+    <section className="hero">{body}</section>
   );
 }

@@ -4,24 +4,25 @@ import Link from "next/link";
 import { X, Trash2, ShoppingBag } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import Img from "@/components/ui/Img";
-import { PRODUCTS } from "@/lib/data";
+import { useCatalog } from "@/lib/useCatalog";
 
 export default function WishlistDrawer() {
   const { state, dispatch } = useStore();
   const close = () => dispatch({ type: "CLOSE_ALL" });
-  const items = PRODUCTS.filter((p) => state.wishlist.includes(p.id));
+  const catalog = useCatalog();
+  const items = (catalog ?? []).filter((p) => state.wishlist.includes(p.id));
 
   return (
     <aside className="drawer" role="dialog" aria-label="Wishlist">
       <div className="drawer-hd">
-        <h3>Wishlist ({items.length})</h3>
+        <h3>Wishlist ({state.wishlist.length})</h3>
         <button className="drawer-x" onClick={close} aria-label="Close">
           <X size={22} />
         </button>
       </div>
 
       <div className="drawer-body">
-        {items.length === 0 ? (
+        {catalog === null ? null : items.length === 0 ? (
           <div className="drawer-empty">Your wishlist is empty.</div>
         ) : (
           items.map((p) => (

@@ -1,24 +1,29 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import Img from "@/components/ui/Img";
-import { PRODUCTS } from "@/lib/data";
+import { useCatalog } from "@/lib/useCatalog";
 
 export default function SearchModal() {
   const { dispatch } = useStore();
   const [q, setQ] = useState("");
+  const products = useCatalog();
   const close = () => dispatch({ type: "CLOSE_ALL" });
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && dispatch({ type: "CLOSE_ALL" });
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [dispatch]);
 
   const results = useMemo(() => {
     const t = q.trim().toLowerCase();
-    if (!t) return [];
-    return PRODUCTS.filter(
-      (p) => p.name.toLowerCase().includes(t) || p.cat.toLowerCase().includes(t)
-    );
-  }, [q]);
+    if (!t || !products) return [];
+    return products.filter((p) => p.name.toLowerCase().includes(t) || p.cat.toLowerCase().includes(t));
+  }, [q, products]);
 
   return (
     <div className="search-wrap" role="dialog" aria-label="Search" onClick={close}>
@@ -28,7 +33,7 @@ export default function SearchModal() {
           <input
             autoFocus
             type="text"
-            placeholder="Search products..."
+            placeholder="Search for products..."
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -39,7 +44,9 @@ export default function SearchModal() {
 
         {q.trim() && (
           <div className="search-res">
-            {results.length === 0 ? (
+            {products === null ? (
+              <div className="search-empty">Searching…</div>
+            ) : results.length === 0 ? (
               <div className="search-empty">No products found for “{q}”.</div>
             ) : (
               results.map((p) => (

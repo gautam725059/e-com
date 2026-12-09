@@ -1,17 +1,22 @@
 import Link from "next/link";
 import StoreLayout from "@/components/layout/StoreLayout";
 import ProductCard from "@/components/store/ProductCard";
-import { CATEGORIES, slugify, categoryNameFromSlug } from "@/lib/data";
+import { slugify } from "@/lib/siteDefaults";
+import { allCategoryNames, categoryNameFromSlug } from "@/lib/categories";
 import { getCatalog } from "@/lib/catalog";
+import { getSiteContent } from "@/lib/siteContent";
+
+export const revalidate = 10;
 
 type Props = { searchParams?: Promise<{ cat?: string }> };
 
 export default async function ShopPage({ searchParams }: Props) {
   const sp = (await searchParams) ?? {};
   const active = sp.cat;
-  const all = await getCatalog();
+  const [all, site] = await Promise.all([getCatalog(), getSiteContent()]);
+  const names = allCategoryNames(site.categories, all);
   const items = active ? all.filter((p) => slugify(p.cat) === active) : all;
-  const title = active ? categoryNameFromSlug(active) ?? "Products" : "All Products";
+  const title = active ? categoryNameFromSlug(active, names) ?? "Products" : "All Products";
 
   return (
     <StoreLayout>
@@ -28,15 +33,15 @@ export default async function ShopPage({ searchParams }: Props) {
           <Link href="/products" className={`chip${!active ? " active" : ""}`}>
             All
           </Link>
-          {CATEGORIES.map((c) => {
-            const slug = c.href.split("/").pop()!;
+          {names.map((name) => {
+            const slug = slugify(name);
             return (
               <Link
-                key={c.name}
+                key={slug}
                 href={`/products?cat=${slug}`}
                 className={`chip${active === slug ? " active" : ""}`}
               >
-                {c.name}
+                {name}
               </Link>
             );
           })}

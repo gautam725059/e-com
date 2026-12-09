@@ -35,9 +35,11 @@ export default function LoginPage() {
     <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
 
-        <Link href="/" className="block text-center text-sm text-gray-400 mb-6 hover:text-gold-500">
+        <Link href="/" className="block text-center text-sm text-gray-400 mb-6 hover:text-black">
           ← Back to store
         </Link>
+
+        <img src="/theme/logo.webp" alt="Shanya" className="h-20 w-auto mx-auto mb-5" />
 
         <h1 className="text-3xl font-bold text-center mb-2">
           Login / Register
@@ -58,7 +60,7 @@ export default function LoginPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your name"
-              className="w-full border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-gold-500"
+              className="w-full border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black"
             />
           </div>
 
@@ -79,14 +81,14 @@ export default function LoginPage() {
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
                 placeholder="9876543210"
-                className="w-full border rounded-r-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-gold-500"
+                className="w-full border rounded-r-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="w-full bg-navy-700 hover:bg-navy-800 text-white py-3 rounded-lg font-medium"
+            className="w-full bg-[#1a1a1a] hover:bg-black text-white py-3 rounded-lg font-medium"
           >
             Continue
           </button>

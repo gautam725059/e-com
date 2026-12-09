@@ -19,8 +19,10 @@ import {
   Edit,
   Trash2,
   Upload,
+  Images,
 } from "lucide-react";
-import { CATEGORIES } from "@/lib/data";
+import { useSite } from "@/context/SiteContext";
+import MediaManager from "./MediaManager";
 
 const ORDER_STATUS_FLOW = ["placed", "confirmed", "shipped", "delivered", "cancelled"];
 
@@ -86,6 +88,14 @@ export default function AdminPage() {
   const [savingProduct, setSavingProduct] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [imgUrlInput, setImgUrlInput] = useState("");
+
+  // Storefront categories come from "Banners & Media"; products may also carry
+  // older category names, which stay selectable.
+  const site = useSite();
+  const [siteCats, setSiteCats] = useState<string[]>(site.categories.map((c) => c.name));
+  const categoryNames = Array.from(
+    new Set([...siteCats, ...catalog.map((p) => String(p.cat || "")).filter(Boolean)])
+  );
 
   // Restore session (needs the password too — it authenticates the admin APIs)
   useEffect(() => {
@@ -238,7 +248,7 @@ export default function AdminPage() {
   }
 
   function startAdd() {
-    setEditing({ ...BLANK_PRODUCT, images: [], cat: catFilter !== "All" ? catFilter : CATEGORIES[0].name });
+    setEditing({ ...BLANK_PRODUCT, images: [], cat: catFilter !== "All" ? catFilter : categoryNames[0] || "" });
     setImgUrlInput("");
     setFormOpen(true);
   }
@@ -561,6 +571,7 @@ export default function AdminPage() {
     { label: "Dashboard", icon: LayoutDashboard },
     { label: "Orders", icon: ShoppingBag },
     { label: "Catalog", icon: Tag },
+    { label: "Banners & Media", icon: Images },
   ];
 
   return (
@@ -844,9 +855,9 @@ export default function AdminPage() {
                     className="bg-gray-50 border border-gray-100 rounded-lg px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#967850]"
                   >
                     <option value="All">All Categories ({catalog.length})</option>
-                    {CATEGORIES.map((c) => (
-                      <option key={c.name} value={c.name}>
-                        {c.name} ({catalog.filter((p) => p.cat === c.name).length})
+                    {categoryNames.map((name) => (
+                      <option key={name} value={name}>
+                        {name} ({catalog.filter((p) => p.cat === name).length})
                       </option>
                     ))}
                   </select>
@@ -884,8 +895,8 @@ export default function AdminPage() {
                     <Field label="Category *">
                       <select required value={editing.cat} onChange={(e) => setField("cat", e.target.value)} className={inputCls}>
                         <option value="">Select category…</option>
-                        {CATEGORIES.map((c) => (
-                          <option key={c.name} value={c.name}>{c.name}</option>
+                        {categoryNames.map((name) => (
+                          <option key={name} value={name}>{name}</option>
                         ))}
                       </select>
                     </Field>
@@ -1068,6 +1079,15 @@ export default function AdminPage() {
                 )}
               </div>
             </div>
+          )}
+
+          {/* ── BANNERS & MEDIA ── */}
+          {activeTab === "Banners & Media" && (
+            <MediaManager
+              adminPass={adminPass}
+              notify={setMessage}
+              onSaved={(c) => setSiteCats(c.categories.map((x) => x.name))}
+            />
           )}
         </div>
       </div>

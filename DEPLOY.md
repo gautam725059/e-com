@@ -10,7 +10,12 @@ write to Supabase, so they work on Vercel where the filesystem is read-only.
 2. Paste the contents of [`supabase/setup.sql`](supabase/setup.sql) and click **Run**.
    - Creates the `products` table, public-read policy, seeds the 6 products,
      and creates the public `product-images` storage bucket.
-3. Get your **service role key**: Dashboard → **Project Settings → API** →
+3. Optional — in the same SQL Editor, run [`supabase/newsletter.sql`](supabase/newsletter.sql)
+   to store footer newsletter sign-ups (`shanya_subscribers`).
+   - Banners, posters and videos edited at `/admin` → **Banners & Media** need no
+     SQL: they are saved to the `product-images` bucket (`site/` for uploads,
+     `site-config/` for the settings).
+4. Get your **service role key**: Dashboard → **Project Settings → API** →
    copy the `service_role` secret (NOT the anon key).
 
 ## 2. Environment variables

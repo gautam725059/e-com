@@ -1,107 +1,175 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { MapPin, Mail, Phone } from "lucide-react";
-import BrandLogo from "./BrandLogo";
-import { INSTAGRAM_FEED, INSTAGRAM_URL, SUPPORT_EMAIL, WHATSAPP_LINK } from "@/lib/data";
+import { ArrowRight, Mail, Phone } from "lucide-react";
+import { useSite } from "@/context/SiteContext";
+import { useStore } from "@/context/StoreContext";
+import { categoryHref } from "@/lib/siteDefaults";
+import { INSTAGRAM_URL, SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "@/lib/data";
 
 // lucide dropped brand icons — inline SVG glyphs.
-type IconProps = { className?: string };
-const Facebook = (p: IconProps) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" {...p} aria-hidden>
-    <path d="M22 12a10 10 0 10-11.5 9.9v-7h-2.3v-2.9h2.3V9.3c0-2.3 1.4-3.6 3.5-3.6 1 0 2 .08 2 .08v2.2h-1.1c-1.1 0-1.4.66-1.4 1.3v1.6h2.4l-.4 2.9h-2v7A10 10 0 0022 12z" />
+const Instagram = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />
   </svg>
 );
-const Instagram = (p: IconProps) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" {...p} aria-hidden>
-    <path d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm5 6.2A4.8 4.8 0 1016.8 13 4.8 4.8 0 0012 8.2zm6.4-3.4a1.2 1.2 0 11-1.2 1.2 1.2 1.2 0 011.2-1.2z" />
+const Facebook = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+    <path d="M14 22v-8h3l.5-3.5H14V8.3c0-1 .3-1.8 1.8-1.8h1.9V3.3c-.3 0-1.5-.2-2.8-.2-2.8 0-4.6 1.7-4.6 4.8v2.6H7.2V14h3.1v8H14z" />
   </svg>
 );
-const Youtube = (p: IconProps) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" {...p} aria-hidden>
-    <path d="M21.6 7.2a2.7 2.7 0 00-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 002.4 7.2 28 28 0 002 12a28 28 0 00.4 4.8 2.7 2.7 0 001.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 001.9-1.9A28 28 0 0022 12a28 28 0 00-.4-4.8zM10 15V9l5 3-5 3z" />
+const Youtube = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
+    <rect x="2.5" y="5" width="19" height="14" rx="4" />
+    <path d="M10 9.2v5.6l5-2.8-5-2.8z" fill="currentColor" stroke="none" />
+  </svg>
+);
+const Pinterest = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+    <path d="M12 2a10 10 0 00-3.6 19.3c-.1-.8-.2-2 0-2.900l1.200-5s-.3-.6-.3-1.500c0-1.400.8-2.500 1.800-2.500.9 0 1.300.6 1.300 1.400 0 .9-.5 2.100-.8 3.300-.2 1 .5 1.800 1.500 1.800 1.800 0 3.100-1.900 3.100-4.600 0-2.400-1.700-4.100-4.200-4.100a4.300 4.300 0 00-4.500 4.300c0 .9.300 1.800.7 2.300.1.100.1.200.1.300l-.3 1.100c0 .2-.2.2-.4.100-1.200-.6-2-2.400-2-3.900 0-3.100 2.300-6 6.600-6 3.500 0 6.100 2.500 6.100 5.800 0 3.400-2.200 6.200-5.200 6.200-1 0-2-.5-2.300-1.100l-.6 2.400c-.2.900-.8 2-1.200 2.600A10 10 0 1012 2z" />
+  </svg>
+);
+
+const House = () => (
+  <svg className="ft-house" viewBox="0 0 260 150" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M4 146h252M30 146V78l62-52 62 52v68M18 88l74-62 74 62M116 46V14h26v54M110 14h38" />
+    <path d="M44 104h30v28H44zM59 104v28M44 118h30M96 146v-34h32v34" />
+    <path d="M190 146v-26h40v26M196 120c-6-16 2-34 14-44M210 120c-2-22 4-40 14-56M222 120c6-14 16-22 26-26M205 120c-14-8-22-22-22-36" />
   </svg>
 );
 
 export default function Footer() {
-  return (
-    <footer className="footer">
-      {/* Instagram feed */}
-      <div className="ig-band">
-        <div className="page-width">
-          <div className="ig-head">
-            <div>
-              <div className="ft-ct" style={{ marginBottom: 4 }}>@shanya.in</div>
-              <span style={{ fontSize: 13, color: "rgba(255,255,255,.55)" }}>Follow us on Instagram for daily hair inspo</span>
-            </div>
-            <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="ig-follow">
-              <Instagram /> Follow
-            </a>
-          </div>
-          <div className="ig-grid">
-            {INSTAGRAM_FEED.map((src, i) => (
-              <a key={i} href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="ig-cell">
-                <img src={src} alt="Shanya on Instagram" loading="lazy" />
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
+  const { categories } = useSite();
+  const { dispatch } = useStore();
+  const [email, setEmail] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
 
-      <div className="page-width">
-        <div className="ft-top">
+  async function subscribe(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setNote("");
+    try {
+      const r = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Could not sign you up right now.");
+      setEmail("");
+      setNote("Thank you — you're on the list.");
+    } catch (err: any) {
+      setNote(String(err.message || err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const half = Math.ceil(categories.length / 2);
+
+  return (
+    <div className="footer-wrap">
+      <footer className="footer">
+        <div className="ft-row">
           <div>
-            <div className="ft-logo">
-              <BrandLogo footer />
-            </div>
-            <div className="ft-tagline">Premium Hair Accessories</div>
-            <div className="ft-desc">
-              Affordable luxury hair accessories — claws, scrunchies, bows,
-              headbands & extensions, thoughtfully designed for Indian women & girls.
-            </div>
+            <Link href="/" className="ft-logo" aria-label="Shanya home">
+              <img src="/theme/logo.webp" alt="Shanya" loading="lazy" />
+            </Link>
+            <p className="ft-news">Be the first to discover new arrivals, smart innovations and exclusive offers.</p>
+            <form className="ft-form" onSubmit={subscribe}>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email address"
+                aria-label="Email address"
+              />
+              <button type="submit" aria-label="Subscribe" disabled={busy}>
+                <ArrowRight size={22} strokeWidth={1.6} />
+              </button>
+            </form>
+            <p className="ft-note" role="status">{note}</p>
+
             <div className="ft-socs">
               <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="ft-soc" aria-label="Instagram"><Instagram /></a>
               <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" className="ft-soc" aria-label="Facebook"><Facebook /></a>
               <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" className="ft-soc" aria-label="YouTube"><Youtube /></a>
+              <a href="https://www.pinterest.com/" target="_blank" rel="noreferrer" className="ft-soc" aria-label="Pinterest"><Pinterest /></a>
+            </div>
+            <a href={SUPPORT_PHONE_HREF} className="ft-contact"><Phone strokeWidth={1.6} /> T : {SUPPORT_PHONE}</a>
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="ft-contact"><Mail strokeWidth={1.6} /> E : {SUPPORT_EMAIL}</a>
+          </div>
+
+          <div>
+            <div className="ft-ct">Customer Care</div>
+            <Link href="/contact" className="ft-lk">Contact Us</Link>
+            <Link href="/track-order" className="ft-lk">Track Your Order</Link>
+            <Link href="/shipping-policy" className="ft-lk">Shipping &amp; Delivery</Link>
+            <Link href="/returns" className="ft-lk">Returns &amp; Refunds</Link>
+            <Link href="/returns" className="ft-lk">Cancellation Policy</Link>
+            <Link href="/contact" className="ft-lk">Help &amp; FAQs</Link>
+          </div>
+        </div>
+
+        <div className="ft-row">
+          <div>
+            <div className="ft-ct">Explore Shanya</div>
+            <div className="ft-cols">
+              <div>
+                {categories.slice(0, half).map((c) => (
+                  <Link key={c.name} href={categoryHref(c)} className="ft-lk">{c.name}</Link>
+                ))}
+              </div>
+              <div>
+                {categories.slice(half).map((c) => (
+                  <Link key={c.name} href={categoryHref(c)} className="ft-lk">{c.name}</Link>
+                ))}
+                <Link href="/products" className="ft-lk">New Arrivals</Link>
+                <Link href="/products" className="ft-lk">Best Sellers</Link>
+              </div>
             </div>
           </div>
 
           <div>
             <div className="ft-ct">Quick Links</div>
+            <Link href="/contact" className="ft-lk">About Shanya</Link>
+            <Link href="/login" className="ft-lk">My Account</Link>
+            <Link href="/track-order" className="ft-lk">My Orders</Link>
+            <button type="button" className="ft-lk" onClick={() => dispatch({ type: "TOGGLE_WISHLIST_MODAL" })}>My Wishlist</button>
+            <Link href="/cart" className="ft-lk">Shopping Cart</Link>
             <Link href="/products" className="ft-lk">Shop All</Link>
-            <Link href="/products" className="ft-lk">New Arrivals</Link>
-            <Link href="/products" className="ft-lk">Bestsellers</Link>
-            <Link href="/track-order" className="ft-lk">Track Order</Link>
-          </div>
-
-          <div>
-            <div className="ft-ct">Customer Support</div>
-            <Link href="/contact" className="ft-lk">Contact Us</Link>
-            <Link href="/#faq" className="ft-lk">FAQs</Link>
-            <Link href="/shipping-policy" className="ft-lk">Shipping &amp; Delivery</Link>
-            <Link href="/returns" className="ft-lk">Returns &amp; Exchange</Link>
-            <Link href="/privacy-policy" className="ft-lk">Privacy Policy</Link>
-          </div>
-
-          <div>
-            <div className="ft-ct">Get in Touch</div>
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="ft-contact"><Mail size={15} /> {SUPPORT_EMAIL}</a>
-            <a href="tel:+919818701724" className="ft-contact"><Phone size={15} /> +91 98187 01724</a>
-            <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" className="ft-contact"><Phone size={15} /> WhatsApp Support</a>
-            <div className="ft-contact" style={{ alignItems: "flex-start" }}>
-              <MapPin size={15} style={{ marginTop: 3, flexShrink: 0 }} />
-              <span>DAG Enterprises,<br />Farrukh Nagar - Panchgaon Rd, Fazilpur Badli,<br />Gurugram, Haryana 122506</span>
-            </div>
           </div>
         </div>
+
+        <House />
 
         <div className="ft-bot">
-          <div className="ft-copy">© 2026 Shanya · DAG Enterprises. All rights reserved.</div>
+          <div>© 2026 Shanya · DAG Enterprises. All rights reserved.</div>
           <div className="ft-pols">
-            <Link href="/privacy-policy" className="ft-pol">Privacy Policy</Link>
-            <Link href="/terms" className="ft-pol">Terms &amp; Conditions</Link>
-            <Link href="/shipping-policy" className="ft-pol">Shipping Policy</Link>
+            <Link href="/privacy-policy">Privacy Policy</Link>
+            <span>|</span>
+            <Link href="/terms">Terms &amp; Conditions</Link>
+          </div>
+          <div className="ft-pay" aria-label="Accepted payments: Visa, Mastercard, UPI, RuPay">
+            <span className="pay visa">VISA</span>
+            <span className="pay">
+              <svg viewBox="0 0 40 24" aria-hidden>
+                <circle cx="14" cy="12" r="10" fill="#eb001b" />
+                <circle cx="26" cy="12" r="10" fill="#f79e1b" />
+                <path d="M20 4a10 10 0 000 16 10 10 0 000-16z" fill="#ff5f00" />
+              </svg>
+            </span>
+            <span className="pay upi">UPI<b>›</b></span>
+            <span className="pay rupay">RuPay<b>›</b></span>
           </div>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </div>
   );
 }

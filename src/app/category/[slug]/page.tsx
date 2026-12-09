@@ -2,23 +2,27 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import StoreLayout from "@/components/layout/StoreLayout";
 import ProductCard from "@/components/store/ProductCard";
-import { CATEGORIES, categoryNameFromSlug } from "@/lib/data";
-import { catalogByCategorySlug } from "@/lib/catalog";
+import { DEFAULT_SITE, slugify } from "@/lib/siteDefaults";
+import { allCategoryNames, categoryNameFromSlug } from "@/lib/categories";
+import { getCatalog } from "@/lib/catalog";
+import { getSiteContent } from "@/lib/siteContent";
 
 export const revalidate = 10;
 
 export function generateStaticParams() {
-  return CATEGORIES.map((c) => ({ slug: c.href.split("/").pop()! }));
+  // Pre-render the theme's categories; any other slug renders on first visit.
+  return DEFAULT_SITE.categories.map((c) => ({ slug: slugify(c.name) }));
 }
 
 type Props = { params: Promise<{ slug: string }> };
 
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;
-  const name = categoryNameFromSlug(slug);
+  const [catalog, site] = await Promise.all([getCatalog(), getSiteContent()]);
+  const name = categoryNameFromSlug(slug, allCategoryNames(site.categories, catalog));
   if (!name) notFound();
 
-  const items = await catalogByCategorySlug(slug);
+  const items = catalog.filter((p) => slugify(p.cat) === slug);
 
   return (
     <StoreLayout>

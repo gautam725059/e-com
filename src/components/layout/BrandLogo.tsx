@@ -2,24 +2,9 @@
 
 import { useState } from "react";
 
-// Shows the Shanya logo image; on load error falls back to the serif wordmark
-// with a gold underline (matches the reference markup).
-export default function BrandLogo({ footer = false }: { footer?: boolean }) {
+// Shanya logo; falls back to a text wordmark if the image fails to load.
+export default function BrandLogo() {
   const [errored, setErrored] = useState(false);
-
-  if (errored) {
-    return (
-      <div className={footer ? "ft-logo-fb" : "logo-fb"}>
-        SHANYA<span />
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src="/images/shanya1.webp"
-      alt="Shanya"
-      onError={() => setErrored(true)}
-    />
-  );
+  if (errored) return <div className="logo-fb">Shanya</div>;
+  return <img src="/theme/logo.webp" alt="Shanya" onError={() => setErrored(true)} />;
 }

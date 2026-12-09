@@ -42,8 +42,8 @@ export default function ProductCard({ p }: { p: Product }) {
       <Link href={href} className="pc-body">
         <div className="pc-name">{p.name}</div>
         <div className="pc-price">
-          ₹{p.price}
-          {p.orig && <span className="pc-mrp">₹{p.orig}</span>}
+          Rs. {p.price}/-
+          {p.orig && p.orig > p.price && <span className="pc-mrp">Rs. {p.orig}</span>}
         </div>
       </Link>
     </div>

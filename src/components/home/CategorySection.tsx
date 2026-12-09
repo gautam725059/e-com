@@ -1,28 +1,19 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import Img from "@/components/ui/Img";
-import { CATEGORIES } from "@/lib/data";
+import SectionTitle from "./SectionTitle";
+import { categoryHref, type SiteCategory } from "@/lib/siteDefaults";
 
-export default function CategorySection() {
+export default function CategorySection({ categories }: { categories: SiteCategory[] }) {
+  if (!categories.length) return null;
   return (
-    <section className="sec" id="TopCategories" style={{ background: "var(--cream)" }}>
-      <div className="sec-hd">
-        <div>
-          <div className="sec-ey">Browse</div>
-          <div className="sec-ti">Top Categories</div>
-        </div>
-        <Link href="/products" className="see-all">
-          View All <ArrowRight size={15} />
-        </Link>
-      </div>
+    <section className="sec" id="TopCategories">
+      <SectionTitle title="Shop by Category" />
       <div className="cat-grid">
-        {CATEGORIES.map((c) => (
-          <Link key={c.name} href={c.href} className="cat-item">
-            <Img src={c.img} fallback="/images/clow-clips.avif" alt={c.name} />
-            <div className="cat-ov">
-              <div className="cat-nm">{c.name}</div>
-              <div className="cat-line" />
+        {categories.map((c) => (
+          <Link key={c.name} href={categoryHref(c)} className="cat-item">
+            <div className="cat-pic">
+              {c.img ? <img src={c.img} alt="" loading="lazy" /> : <span className="cat-ph" />}
             </div>
+            <div className="cat-nm">{c.name}</div>
           </Link>
         ))}
       </div>

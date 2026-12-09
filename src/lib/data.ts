@@ -1,4 +1,5 @@
-import type { Product, Category } from "@/types";
+import type { Product } from "@/types";
+import { slugify } from "./siteDefaults";
 
 const U = "https://images.unsplash.com/photo-";
 const F_CLIP = "/images/clow-clips.avif"; // local hair fallback
@@ -15,15 +16,6 @@ const IMG = {
   g: `${U}1503185912284-5271ff81b9a8?w=700&q=80&fm=webp`,
   h: `${U}1605980776566-0486c3ac7617?w=700&q=80&fm=webp`,
 };
-
-export const CATEGORIES: Category[] = [
-  { name: "Hair Claws & Clips", img: "/images/cat-claws.webp", href: "/category/hair-claws-and-clips" },
-  { name: "Scrunchies & Bows", img: "/images/cat-scrunchies.webp", href: "/category/scrunchies-and-bows" },
-  { name: "Headbands", img: "/images/cat-headbands.webp", href: "/category/headbands" },
-  { name: "Hair Extensions", img: "/images/cat-extensions.webp", href: "/category/hair-extensions" },
-  { name: "Rubber Bands", img: "/images/cat-rubberbands.webp", href: "/category/rubber-bands" },
-  { name: "Combo & Gifts", img: "/images/cat-combo.webp", href: "/category/combo-and-gifts" },
-];
 
 export const PRODUCTS: Product[] = [
   { id: 0, name: "Matte Claw Clip", cat: "Hair Claws & Clips", price: 99, orig: 149, img: F_CLIP, fallback: F_CLIP, desc: "Smooth matte-finish claw clip with a strong grip — holds all hair types securely without snagging or breakage. Lightweight, everyday essential.", badge: "30% Off", variants: ["Small", "Medium", "Large"], colors: ["Black", "Brown", "Beige", "Pink"], rating: 4.9, reviews: 512 },
@@ -48,25 +40,11 @@ export const PRODUCTS: Product[] = [
   { id: 15, name: "Everyday Essentials Combo", cat: "Combo & Gifts", price: 299, orig: 449, img: IMG.e, fallback: F_CLIP, desc: "Curated combo of daily-use claw clips, hair ties & a scrunchie set. Everything you need, value-packed.", badge: "Combo", variants: ["Combo Pack"], colors: ["Neutral", "Assorted"], rating: 4.8, reviews: 174 },
 ];
 
-export const TESTIMONIALS = [
-  { name: "Priya Sharma", loc: "Delhi", initials: "PS", rating: 5, text: "Claw clips ki quality top-notch hai! Grip strong hai aur baalon ko damage nahi karte. Packaging bhi gift-worthy thi. Definitely repurchasing!", product: "Hair Claws & Clips" },
-  { name: "Kavita Reddy", loc: "Mumbai", initials: "KR", rating: 5, text: "Satin scrunchies bahut soft hain, bilkul crease nahi padta. Look premium hai aur price perfect. Loved it!", product: "Scrunchies & Bows" },
-  { name: "Meera Joshi", loc: "Pune", initials: "MJ", rating: 5, text: "Pearl headband ne mere festive look ko complete kar diya. Sabne pucha kahan se liya — highly recommend!", product: "Headbands" },
-  { name: "Ananya Singh", loc: "Bangalore", initials: "AS", rating: 5, text: "Hair extensions ekdum natural lagti hain aur clip-in easy hai. Instant volume mil gaya. Best value for money!", product: "Hair Extensions" },
-];
-
-// ── Helpers / derived ──
-export const HERO_IMAGE = `${U}1522337360788-8b13dee7a37e?w=1400&q=85&fm=webp`;
-export const HERO_SLIDES = [
-  "/images/banner1.webp",
-  "/images/banner2.webp",
-  "/images/banner3.webp",
-  "/images/banner4.webp",
-  "/images/banner5.webp",
-];
 export const WHATSAPP_LINK =
   "https://wa.me/919818701724?text=Hi%20I%20need%20help%20with%20a%20Shanya%20order";
 export const SUPPORT_EMAIL = "support@shanya.in";
+export const SUPPORT_PHONE = "+91 98187 01724";
+export const SUPPORT_PHONE_HREF = "tel:+919818701724";
 
 // Order rules — single source of truth (used by the UI *and* enforced on the server)
 export const FREE_SHIPPING_ABOVE = 999; // ₹999+ → free shipping
@@ -78,27 +56,8 @@ export const COD_MIN_ORDER = 1499; // Cash on Delivery only on orders of ₹1499
 export const ORDERS_ENABLED = true;
 export const INSTAGRAM_URL = "https://www.instagram.com/shanya.accessories/";
 
-// Instagram feed thumbnails (webp-optimised)
-export const INSTAGRAM_FEED = [
-  ,
-];
-
-export const slugify = (s: string) =>
-  s.toLowerCase().trim().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// Categories shown on the storefront are edited in /admin → "Banners & Media"
+// (see siteDefaults.ts). slugify lives there too and is re-exported here.
+export { slugify };
 
 export const getProduct = (id: number) => PRODUCTS.find((p) => p.id === id);
-
-export const productsByCategorySlug = (slug: string) =>
-  PRODUCTS.filter((p) => slugify(p.cat) === slug);
-
-export const categoryNameFromSlug = (slug: string) => {
-  const cat = CATEGORIES.find((c) => c.href.endsWith(`/${slug}`));
-  if (cat) return cat.name;
-  const prod = PRODUCTS.find((p) => slugify(p.cat) === slug);
-  return prod?.cat;
-};
-
-// Featured = products on offer; Deal = the bestselling extensions
-export const FEATURED = PRODUCTS.filter((p) => p.orig !== null).slice(0, 8);
-export const TRENDING = PRODUCTS;
-export const DEAL = PRODUCTS.find((p) => p.id === 8)!;

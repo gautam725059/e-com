@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // Content-Security-Policy — scoped to what the storefront actually loads.
-// Razorpay Checkout (script + iframe + API), Supabase (images + REST/storage),
+// Razorpay Checkout (script + iframe + API), Supabase (images, videos + REST/storage),
 // Google Fonts, and self. 'unsafe-inline' is required for Next's inlined runtime
 // styles/scripts; kept deliberately narrow otherwise.
 const csp = [
@@ -9,6 +9,8 @@ const csp = [
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
+  // Storefront videos are uploaded by the admin to Supabase Storage.
+  "media-src 'self' blob: https://*.supabase.co",
   "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self' https://*.razorpay.com https://lumberjack.razorpay.com https://*.supabase.co",
   "frame-src https://*.razorpay.com https://api.razorpay.com",

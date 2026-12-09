@@ -40,7 +40,7 @@ export default async function ProductPage({ params }: Props) {
             </div>
           </div>
           <div className="prod-g">
-            {related.map((p) => (
+            {related.slice(0, 10).map((p) => (
               <ProductCard key={p.id} p={p} />
             ))}
           </div>
