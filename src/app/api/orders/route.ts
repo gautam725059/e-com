@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { normalizePhone } from "@/lib/checkout";
-import { addOrder, findOrder } from "@/lib/orderStore";
+import { addOrder, findOrder, type StoredOrder } from "@/lib/orderStore";
+import { sendOrderAlert } from "@/lib/notify";
 import { priceCart } from "@/lib/pricing";
 import { verifyRazorpaySignature } from "@/lib/razorpay";
 import { COD_MIN_ORDER } from "@/lib/data";
@@ -60,7 +61,7 @@ export async function POST(req: Request) {
 
     const order_number = makeOrderNumber();
 
-    await addOrder({
+    const order: StoredOrder = {
       order_number,
       customer_name: String(body.customer_name).trim(),
       phone: normalizePhone(body.phone),
@@ -78,7 +79,11 @@ export async function POST(req: Request) {
       payment_id,
       status: "placed",
       created_at: new Date().toISOString(),
-    });
+    };
+    await addOrder(order);
+
+    // Email the owner after the response is sent; a failed alert must never fail the order.
+    after(() => sendOrderAlert(order).catch((e) => console.error("order alert failed:", e)));
 
     return NextResponse.json({ order_number, total, payment_status });
   } catch (err: any) {
